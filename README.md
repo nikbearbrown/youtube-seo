@@ -13,6 +13,10 @@ python3 youtube_seo.py --channel UC-fictional-channel --catalog examples/catalog
 
 The result is private Markdown and JSON. For an actual channel, start with its complete owner-authorized catalog and normalize verified YouTube Studio exports into the two formats below. The local prototype takes an exact channel ID or canonical `https://www.youtube.com/channel/UC…` URL and supplied files. A handle or handle URL works with a reviewed `--channel-map` JSON file (e.g. `{"@example":"UC-fictional-channel"}`). Automatic handle resolution, Studio/API acquisition and OAuth are not implemented yet. A public URL by itself does not supply private performance metrics. Split every analysis by channel; do not share owner analytics in the repository.
 
+## Visualization mockups
+
+Try the [four SVG studies and synthetic fixture](examples/visualization-mockups/README.md), or inspect the [editable Figma comparison](https://www.figma.com/design/BIviBC72NonSwplZHaxIEi?node-id=5-7). The designs cover channel-wide promotion, retention and packaging, topic opportunities, and unlisted review. They are design examples, not charts currently emitted by the CLI.
+
 ## Input contract
 
 **Catalog CSV**: `channel_id,video_id,title,visibility,format,published_on,topic,visibility_reason,replacement_video_id`. One row per upload. Visibility is public, unlisted, or private; format is long, short, or live. Supply public dates in ISO format. Topic is an optional, reviewed editorial label; blank means unknown. Visibility reason is an editor note, not inferred from performance: superseded, duplicate, dated, off_topic, or limited_link_audience. Do not put credentials, raw comments, or personal information in either input.

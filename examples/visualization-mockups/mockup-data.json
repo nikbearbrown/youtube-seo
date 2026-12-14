@@ -1,0 +1,155 @@
+{
+  "synthetic": true,
+  "window_days": 28,
+  "cohort": "All eight public long-form videos in a fictional channel, with each measured over the same 28 calendar days.",
+  "impressions_definition": "Eligible thumbnail impressions. Not the denominator of audience retention.",
+  "rows": [
+    {
+      "title": "Prompt Debugging Lab",
+      "ctr_pct": 3.2,
+      "retained_30s_pct": 75,
+      "impressions": 8200,
+      "queue": "test-packaging"
+    },
+    {
+      "title": "Fast RAG Demo",
+      "ctr_pct": 4.1,
+      "retained_30s_pct": 67,
+      "impressions": 6400,
+      "queue": "test-packaging"
+    },
+    {
+      "title": "Agent Reliability",
+      "ctr_pct": 6.3,
+      "retained_30s_pct": 72,
+      "impressions": 11600,
+      "queue": "amplify"
+    },
+    {
+      "title": "Figma to Code",
+      "ctr_pct": 5.8,
+      "retained_30s_pct": 65,
+      "impressions": 7500,
+      "queue": "amplify"
+    },
+    {
+      "title": "AI Jobs Walkthrough",
+      "ctr_pct": 5.4,
+      "retained_30s_pct": 57,
+      "impressions": 9300,
+      "queue": "review-opening"
+    },
+    {
+      "title": "Scope a Build",
+      "ctr_pct": 3.5,
+      "retained_30s_pct": 51,
+      "impressions": 5700,
+      "queue": "observe"
+    },
+    {
+      "title": "Setup Walkthrough",
+      "ctr_pct": 3.6,
+      "retained_30s_pct": 36,
+      "impressions": 4200,
+      "queue": "observe"
+    },
+    {
+      "title": "Tool Tour",
+      "ctr_pct": 4.7,
+      "retained_30s_pct": 44,
+      "impressions": 4800,
+      "queue": "review-opening"
+    }
+  ],
+  "retention": {
+    "seconds": [
+      0,
+      5,
+      10,
+      20,
+      30,
+      45,
+      60
+    ],
+    "series": [
+      {
+        "label": "Prompt Debugging Lab",
+        "percent": [
+          100,
+          90,
+          85,
+          79,
+          75,
+          67,
+          60
+        ]
+      },
+      {
+        "label": "Agent Reliability",
+        "percent": [
+          100,
+          87,
+          81,
+          76,
+          72,
+          64,
+          58
+        ]
+      },
+      {
+        "label": "Eligible-video median",
+        "percent": [
+          100,
+          82,
+          75,
+          67,
+          61,
+          53,
+          47
+        ]
+      }
+    ]
+  },
+  "topics": [
+    {
+      "topic": "Agent debugging",
+      "matched_query_signals": 84,
+      "current_public_videos": 1
+    },
+    {
+      "topic": "Accessible AI demos",
+      "matched_query_signals": 62,
+      "current_public_videos": 0
+    },
+    {
+      "topic": "Project setup",
+      "matched_query_signals": 41,
+      "current_public_videos": 3
+    },
+    {
+      "topic": "AI news recaps",
+      "matched_query_signals": 28,
+      "current_public_videos": 4
+    }
+  ],
+  "visibility": [
+    {
+      "title": "Setup Walkthrough",
+      "reason": "Outdated steps",
+      "known_embeds": 2,
+      "action": "Keep public pending replacement and embed migration"
+    },
+    {
+      "title": "Tool Tour",
+      "reason": "Older duplicate",
+      "known_embeds": 0,
+      "action": "Review for unlisting after backlinks audit"
+    },
+    {
+      "title": "Scope a Build",
+      "reason": "No stale content identified",
+      "known_embeds": null,
+      "action": "Keep public; test packaging"
+    }
+  ]
+}
