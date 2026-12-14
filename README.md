@@ -11,7 +11,7 @@ python3 -m unittest -v
 python3 youtube_seo.py --channel UC-fictional-channel --catalog examples/catalog.csv --analytics examples/analytics.csv --out example-output
 ```
 
-The result is private Markdown and JSON. For an actual channel, start with its complete owner-authorized catalog and normalize verified YouTube Studio exports into the two formats below. The local prototype takes an exact channel ID and supplied files; automated URL/handle resolution, Studio/API acquisition and OAuth are not implemented yet. A public URL by itself does not supply private performance metrics. Split every analysis by channel; do not share owner analytics in the repository.
+The result is private Markdown and JSON. For an actual channel, start with its complete owner-authorized catalog and normalize verified YouTube Studio exports into the two formats below. The local prototype takes an exact channel ID or canonical \`https://www.youtube.com/channel/UC…\` URL and supplied files. A handle or handle URL works with a reviewed \`--channel-map\` JSON file (e.g. \`{"@example":"UC-fictional-channel"}\`). Automatic handle resolution, Studio/API acquisition and OAuth are not implemented yet. A public URL by itself does not supply private performance metrics. Split every analysis by channel; do not share owner analytics in the repository.
 
 ## Input contract
 

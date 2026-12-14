@@ -1,12 +1,19 @@
 import csv, tempfile, unittest
 from pathlib import Path
-from youtube_seo import analyze, markdown, midrank
+from youtube_seo import analyze, channel_id, markdown, midrank
 
 class Tests(unittest.TestCase):
     def setUp(self):
         self.c="UC-fictional-channel"; self.cat=Path("examples/catalog.csv");self.ana=Path("examples/analytics.csv")
     def run_example(self):
         return analyze(self.c,self.cat,self.ana)
+    def test_channel_selector(self):
+        self.assertEqual(channel_id("https://www.youtube.com/channel/UCabc"), "UCabc")
+        self.assertEqual(channel_id("https://youtube.com/@EXAMPLE",{"@example":"UCabc"}), "UCabc")
+        with self.assertRaises(ValueError):
+            channel_id("https://example.com/channel/UCabc")
+        with self.assertRaises(ValueError):
+            channel_id("@example",{"@example":"UCabc","@Example":"UCxyz"})
     def test_catalog_and_missing(self):
         d=self.run_example()
         self.assertEqual(d["coverage"]["catalog_videos"],13)

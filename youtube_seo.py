@@ -4,6 +4,7 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 from statistics import median
+from urllib.parse import urlsplit
 
 SOURCES = {"browse", "suggested", "search", "shorts_feed", "external", "other"}
 VISIBLE = {"public", "unlisted", "private"}
@@ -11,6 +12,28 @@ REVIEW = {"superseded", "duplicate", "dated", "off_topic", "limited_link_audienc
 FORMATS = {"long", "short", "live"}
 ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 WINDOW = re.compile(r"^(first|trailing)_(7|28|90)_days$")
+
+def channel_id(value, channel_map=None):
+    # Explicit maps are supplied/reviewed by the channel owner, never inferred.
+    if ID.fullmatch(value):
+        return value
+    alias=value
+    if value.startswith("https://"):
+        u=urlsplit(value)
+        if u.netloc not in {"youtube.com","www.youtube.com","m.youtube.com"} or u.query or u.fragment:
+            raise ValueError("Expected a plain YouTube channel URL")
+        path=u.path.strip("/").split("/")
+        if len(path)==2 and path[0]=="channel" and ID.fullmatch(path[1]):
+            return path[1]
+        if len(path)!=1 or not path[0].startswith("@"):
+            raise ValueError("Expected a YouTube channel URL or handle")
+        alias=path[0]
+    if not alias.startswith("@") or len(alias)<2 or not isinstance(channel_map,dict):
+        raise ValueError("A handle requires a reviewed --channel-map or a canonical /channel/ URL")
+    matches={v for k,v in channel_map.items() if k.casefold()==alias.casefold() and isinstance(v,str)}
+    if len(matches)!=1 or not ID.fullmatch(next(iter(matches))):
+        raise ValueError("Handle is missing or ambiguous in --channel-map")
+    return next(iter(matches))
 
 def read(path, fields):
     with open(path, newline="", encoding="utf-8-sig") as f:
@@ -105,7 +128,10 @@ def analyze(channel, catalog_file, analytics_file, min_peers=5, views_floor=50, 
             imps=v["impressions"] or 0
             eligible_ctrs=[x["ctr_pct"] for x in peers if (x["impressions"] or 0)>=impression_floor and x["ctr_pct"] is not None]
             cp=midrank(v["ctr_pct"],eligible_ctrs) if source in {"browse","suggested","search"} and imps>=impression_floor and len(eligible_ctrs)>=min_peers and v["ctr_pct"] is not None else None
-            obs.update(retention_percentile=round(rp,3),ctr_percentile=round(cp,3) if cp is not None else None)
+            obs.update(retention_percentile=round(rp,3),ctr_percentile=round(cp,3) if cp is not None else None,
+                       median_peer_avg_view_pct=median(x["avg_view_pct"] for x in peers),
+                       median_peer_ctr_pct=median(eligible_ctrs) if cp is not None else None,
+                       ctr_peer_n=len(eligible_ctrs) if cp is not None else None)
             reach=midrank(v["views"],[x["views"] for x in peers])
             priority=round(100*(.7*rp+.3*reach),1)
             if rp<.30 and reach>=.50:
@@ -196,7 +222,8 @@ def markdown(r):
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--channel",required=True,help="Exact channel_id from the catalog")
+    p.add_argument("--channel",required=True,help="Exact channel ID, canonical YouTube channel URL, or mapped @handle")
+    p.add_argument("--channel-map",type=Path,help="Optional reviewed JSON mapping from @handle to channel ID")
     p.add_argument("--catalog",required=True,type=Path)
     p.add_argument("--analytics",required=True,type=Path)
     p.add_argument("--out",required=True,type=Path,help="New output directory")
@@ -205,9 +232,10 @@ def main():
     p.add_argument("--min-impressions",type=int,default=500)
     a=p.parse_args()
     if min(a.min_peers,a.min_views,a.min_impressions)<1: p.error("thresholds must be positive")
-    if not ID.fullmatch(a.channel): p.error("channel_id must be an exact identifier, not a URL")
     try:
-        r=analyze(a.channel,a.catalog,a.analytics,a.min_peers,a.min_views,a.min_impressions)
+        mapping=json.loads(a.channel_map.read_text(encoding="utf-8")) if a.channel_map else None
+        target=channel_id(a.channel,mapping)
+        r=analyze(target,a.catalog,a.analytics,a.min_peers,a.min_views,a.min_impressions)
         a.out.mkdir(parents=True,exist_ok=False)
         (a.out/"channel-review.json").write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         (a.out/"channel-review.md").write_text(markdown(r),encoding="utf-8")
