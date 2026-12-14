@@ -1,0 +1,14 @@
+channel_id,video_id,title,visibility,format,published_on,topic,visibility_reason,replacement_video_id
+UC-fictional-channel,hero,Do image models animate actual puppet art?,public,long,2026-10-01,character motion,,
+UC-fictional-channel,package,Can a cheap model keep the original silhouette?,public,long,2026-10-01,character motion,,
+UC-fictional-channel,hook,When a character reference fails,public,long,2026-10-01,character motion,,
+UC-fictional-channel,steady,Two approaches to film narration,public,long,2026-10-01,narration,,
+UC-fictional-channel,quiet,An older intro to the series,public,long,2026-10-01,narration,superseded,hero
+UC-fictional-channel,average,What a film beat sheet does,public,long,2026-10-01,storyboarding,,
+UC-fictional-channel,other,A wide-angle test,public,long,2026-10-01,camera tests,,
+UC-fictional-channel,thin,A public video with no analytics,public,long,2026-10-01,,,
+UC-fictional-channel,low,A public upload with too few views,public,long,2026-10-01,,,
+UC-fictional-channel,short,A vertical style test,public,short,2026-10-01,character motion,,
+UC-fictional-channel,limited,A private review copy,private,long,,,limited_link_audience,
+UC-fictional-channel,secret,A private work in progress,private,long,,,,
+UC-fictional-channel,listed,An unlisted link,unlisted,long,,,dated,

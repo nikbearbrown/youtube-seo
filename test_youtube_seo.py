@@ -1,0 +1,65 @@
+import csv, tempfile, unittest
+from pathlib import Path
+from youtube_seo import analyze, markdown, midrank
+
+class Tests(unittest.TestCase):
+    def setUp(self):
+        self.c="UC-fictional-channel"; self.cat=Path("examples/catalog.csv");self.ana=Path("examples/analytics.csv")
+    def run_example(self):
+        return analyze(self.c,self.cat,self.ana)
+    def test_catalog_and_missing(self):
+        d=self.run_example()
+        self.assertEqual(d["coverage"]["catalog_videos"],13)
+        self.assertEqual(d["coverage"]["public_without_analytics"],["thin"])
+        self.assertEqual(d["coverage"]["nonpublic_analytics_rows_excluded"],1)
+    def test_expected_actions_and_no_playlist(self):
+        d=self.run_example()
+        a={v["video_id"]:v["action"] for v in d["recommendations"]}
+        self.assertEqual(a["hero"],"consider_promotion")
+        self.assertEqual(a["package"],"test_packaging")
+        self.assertEqual(a["hook"],"review_opening")
+        self.assertNotIn("short",a)
+        self.assertNotIn("low",a)
+        self.assertNotIn("limited",a)
+    def test_topic_support(self):
+        d=self.run_example()
+        self.assertIn("character motion",[x["topic"] for x in d["what_to_make"]])
+        self.assertTrue(all(len(x["videos"])>=2 for x in d["what_to_make"]))
+    def test_visibility_review_only(self):
+        x={s["video_id"]:s for s in self.run_example()["unlisted_review"]}
+        self.assertEqual(set(x),{"quiet","limited"})
+        self.assertEqual(x["quiet"]["current"],"public")
+        self.assertEqual(x["limited"]["current"],"private")
+        self.assertTrue(all(s["proposed"]=="unlisted" and "no change" in s["state"] for s in x.values()))
+    def test_no_analytics_mutation(self):
+        before=(self.cat.read_bytes(),self.ana.read_bytes())
+        self.run_example()
+        self.assertEqual(before,(self.cat.read_bytes(),self.ana.read_bytes()))
+    def edit_rows(self,edit):
+        with self.ana.open(newline="") as f: rows=list(csv.reader(f))
+        with tempfile.TemporaryDirectory() as t:
+            p=Path(t)/"a.csv"
+            with p.open("w",newline="") as f:csv.writer(f).writerows(edit(rows))
+            return analyze(self.c,self.cat,p)
+    def test_duplicate_rejected(self):
+        with self.assertRaisesRegex(ValueError,"Duplicate"):
+            self.edit_rows(lambda rows: rows+[rows[1]])
+    def test_bad_CTR_rejected(self):
+        def edit(rows):rows[1][7]="101";return rows
+        with self.assertRaisesRegex(ValueError,"Invalid ctr"):
+            self.edit_rows(edit)
+    def test_incomplete_window_rejected(self):
+        def edit(rows):rows[1][3]="2026-10-27";return rows
+        with self.assertRaisesRegex(ValueError,"immature or misaligned"):
+            self.edit_rows(edit)
+    def test_missing_ctr_and_tiny_peer_group(self):
+        def edit(rows):rows[2][7]="";return rows
+        r=self.edit_rows(edit)
+        self.assertFalse(any(v["video_id"]=="package" and v["action"]=="test_packaging" for v in r["recommendations"]))
+        self.assertFalse(analyze(self.c,self.cat,self.ana,min_peers=50)["recommendations"])
+    def test_midrank_and_private_label(self):
+        self.assertEqual(midrank(5,[1,5,5,9]),.5)
+        self.assertIn("Private working report",markdown(self.run_example()))
+
+if __name__=="__main__":unittest.main()
+

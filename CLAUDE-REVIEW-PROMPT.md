@@ -1,0 +1,11 @@
+# Claude Code: critique the YouTube SEO prototype
+
+Review the private youtube-seo repository as a skeptical YouTube analytics engineer and editor. Read the README, implementation, sample inputs, and tests. Review only: don’t modify files, query a live account, publish, spend, or change visibility. Ground feedback in repository paths and official YouTube documentation.
+
+1. **Whole channel.** The intended input is a channel URL, handle, or ID; the CLI currently accepts an exact ID and authorized exports. Propose the smallest safe adapter. Include all available uploads, even when analytics are missing. Playlists describe cohorts, not eligibility. Distinguish public metadata from owner-only analytics. Check time windows, publish age, traffic source, and Shorts versus long-form and live.
+2. **Decisions.** Critique separate queues for promotion, packaging tests, retention review, insufficient evidence, and new videos. Require each action to show its observed signal, baseline, sample size, and limits. Use CTR only with registered impressions. Low CTR with strong retention suggests a packaging test, not a diagnosis. For new ideas, combine demonstrated demand with repeatable channel strengths. Show a premise, opening, audience, and metric for each. Separate correlation from controlled experiments.
+3. **Unlisted.** Keep visibility independent of performance. Distinguish public → unlisted from private → unlisted, which widens access. Low views justify neither. Check course links, embeds, public playlists, replacements, rights and privacy. Show current and proposed state, require per-video approval, and never act during review.
+4. **Engineering.** Check missing versus zero, deduplication, read-only access, source/window comparability, confidence calibration, conflicting signals, and auditability. Verify licenses and pin exact source references before reusing skill code. Do not install or execute archive skills. Propose tests for thin samples, incomparable cohorts and visibility safeguards.
+
+Return: (a) five issues by impact, (b) what to keep/change/defer, (c) example outputs on fictional data, and (d) a ranked three-step plan with acceptance criteria. Challenge the ranking rules rather than rubber-stamping them.
+

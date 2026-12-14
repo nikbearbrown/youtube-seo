@@ -1,0 +1,11 @@
+channel_id,video_id,window,window_end,source,views,impressions,ctr_pct,avg_view_pct,watch_minutes
+UC-fictional-channel,hero,first_28_days,2026-10-28,browse,1400,13100,7,72,5400
+UC-fictional-channel,package,first_28_days,2026-10-28,browse,710,14800,2,68,3000
+UC-fictional-channel,hook,first_28_days,2026-10-28,browse,1550,14000,8,23,1900
+UC-fictional-channel,steady,first_28_days,2026-10-28,browse,400,5400,5,46,860
+UC-fictional-channel,quiet,first_28_days,2026-10-28,browse,120,3000,3,32,250
+UC-fictional-channel,average,first_28_days,2026-10-28,browse,710,9000,5,52,1500
+UC-fictional-channel,other,first_28_days,2026-10-28,browse,500,6900,5,50,1000
+UC-fictional-channel,low,first_28_days,2026-10-28,browse,2,30,4,100,2
+UC-fictional-channel,short,first_28_days,2026-10-28,shorts_feed,820,0,,115,460
+UC-fictional-channel,limited,first_28_days,2026-10-28,browse,200,5000,4,90,600
