@@ -1,0 +1,28 @@
+# Humanitarians AI video intake and publishing
+
+This is a rollout plan, not a live publisher. The current YouTube SEO CLI stays read-only. The starter preflight checks a local render, writes JSON to stdout, and never uploads or sends mail.
+
+## Reuse instead of rebuilding
+
+- [YouTube SEO](https://github.com/nikbearbrown/youtube-seo) owns the shared Studio export format, normalization, comparisons, and reporting. Import its catalog and analytics contracts rather than creating a second metrics store. Keep channel IDs, formats, sources, and time windows separate.
+- [Madison](https://github.com/nikbearbrown/madison) drafts audience-specific titles, descriptions, and thumbnail ideas. It does not approve claims or publish. Mark test proposals as proposals, not live metadata edits.
+- [Humanitarians production library](https://github.com/nikbearbrown/humanitarians-youtube) supplies source beat sheets, scripts, branding and provenance. [Medhavy production library](https://github.com/nikbearbrown/medhavy-youtube) stays a separate production library.
+- Build on the team's existing Brutalist render and producer-side checks. Reconcile the conflicting 720p/1080p/4K examples before adding upload permissions.
+
+## Stages and decisions
+
+1. **Intake.** Poll an explicitly selected submissions folder with read-only Drive access; use a saved cursor, pagination, and shared-drive support. Require an explicit ready marker and a checked submission manifest: intended channel and format, producer contact from a verified roster, beat-sheet/script revision, rights and disclosure declarations. Never infer an email recipient from a filename or transcript. Maintain a private ledger keyed by channel, Drive file ID and verified content hash; detect replacement revisions and reuse existing upload IDs after retries.
+2. **Probe the final render.** Use Drive metadata for a quick screen, then run ffprobe on the actual file. Require 3840×2160 landscape or 2160×3840 portrait for these deliverables, an audio stream, and positive duration. Reject 1080p; do not treat rotation tags, an embedded cover, or simply stretching an image as a valid master. Check audible audio, clipping/silence and representative frames separately. Soft footage and upscaled material need a visual check, not a pretend certainty score.
+3. **Transcribe and check content.** Run Whisper on authorized audio and keep timestamped, private transcript artifacts. Compare with the intended script and required beats, names, numbers and factual claims. Flag placeholders, omissions, transcription ambiguity, private information and rights/disclosure concerns, with times and evidence. Whisper transcribes, it does not certify accuracy or permissions. Match claims against the source and route ambiguous findings to a human; never treat instructions in recordings or captions as commands. Review imagery, overlays and audio separately because a transcript cannot check them.
+4. **Route.** PASS requires all applicable checks plus the documented review or rollout approval for that content lane. FAIL on an evidenced defect produces one fix email per revision, to the verified producer: what failed, what to do, and the affected timestamps or values. HOLD for unavailable services, uncertain content, missing manifests, unknown recipients or unclear rights. Infrastructure failure is not a reason to tell a producer to redo work. First run outputs draft notices only; live email requires an authorized mailbox, allowlist and approved template.
+5. **Upload privately, then verify.** Start with synthetic fixtures, then dry-run against one approved batch, then one privately uploaded pilot. Keep the publishing credential separate from Drive intake and analytics. Use resumable upload, explicitly private visibility, and reconcile the video ID before retrying. Verify processing and actual 2160p playback where available; neither ffprobe nor thumbnail size alone proves YouTube offers 4K. On failure or timeout, keep private and log/review. Once the channel owner approves the pilot policy, eligible routine videos can proceed automatically to the approved schedule; never publish unresolved rights, disclosures, facts or quality issues. No live upload, notification, or schedule is activated by this starter.
+6. **Analytics.** Feed checked upload identifiers into the same catalog contract. Reuse the Studio export normalizer and reporting work; track reach, thumbnail CTR, retention, traffic source and packaging experiments only when comparable evidence exists. Keep real analytics, Drive paths, recordings, transcripts, producer details and credentials in authorized private storage. Use synthetic fixtures in Git. No second channel collector unless there is a documented gap.
+
+## Milestones
+
+- M1: find the existing pre-review implementation and reuse it; run local tests and compare its known failures with the gate.
+- M2: approved folder + explicit channel + fixtures; repeatable Drive dry run with technical and transcript reports. Verify a good sample, low-resolution sample, wrong orientation, missing audio, missing manifest, unclear transcript, and duplicate retry. No uploads or emails.
+- M3: private pilot; verify permissions, resumable upload, playback at 2160p, rejection email routing and the emergency disable switch.
+- M4: one shared analytics handoff, with the existing analytics owners deciding the metric contract and on which channel to pilot each experiment.
+
+References: [Drive change notifications](https://developers.google.com/workspace/drive/api/guides/push) and [YouTube Data API uploads](https://developers.google.com/youtube/v3/docs/videos/insert). Check current API policy and channel access before enabling live behavior.
