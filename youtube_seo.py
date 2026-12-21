@@ -84,6 +84,7 @@ def analyze(channel, catalog_file, analytics_file, min_peers=5, views_floor=50, 
     seen=set()
     window_end_by_window={}
     excluded=0
+    too_new=[]
     for r in read(analytics_file,metric_fields):
         if r["channel_id"]!=channel:
             continue
@@ -103,8 +104,12 @@ def analyze(channel, catalog_file, analytics_file, min_peers=5, views_floor=50, 
             continue
         age=(end-row["date"]).days
         # Intervals are inclusive: day 0 through day days-1.
-        if age<days-1 or (kind=="first" and age!=days-1):
-            raise ValueError("Analytics window is immature or misaligned: "+vid)
+        if age<days-1:
+            too_new.append({"video_id":vid,"title":row["title"],"window":window,"source":source,
+                            "window_end":end.isoformat(),"days_available":max(age+1,0),"days_required":days})
+            continue
+        if kind=="first" and age!=days-1:
+            raise ValueError("Analytics window is misaligned: "+vid)
         if kind=="trailing":
             if window in window_end_by_window and window_end_by_window[window]!=end:
                 raise ValueError("Trailing windows must have the same end date")
@@ -193,13 +198,14 @@ def analyze(channel, catalog_file, analytics_file, min_peers=5, views_floor=50, 
         visibility.append({"video_id":vid,"title":r["title"],"current":r["visibility"],"proposed":"unlisted",
                            "reason":reason,"replacement_video_id":replacement or None,
                            "state":"review only; no change made","checks":checks})
-    observed={o["video_id"] for o in observations}
+    observed={o["video_id"] for o in observations}|{x["video_id"] for x in too_new}
     covered={o["video_id"] for o in observations if o["assessment"]!="insufficient comparable evidence"}
     return {"channel_id":channel,"coverage":{"catalog_videos":len(cat),
             "public_videos":sum(x["visibility"]=="public" for x in cat.values()),
             "public_with_analytics":len(observed),"public_with_comparable_evidence":len(covered),
             "public_without_analytics":sorted(k for k,r in cat.items() if r["visibility"]=="public" and k not in observed),
-            "nonpublic_analytics_rows_excluded":excluded},
+            "nonpublic_analytics_rows_excluded":excluded,
+            "excluded_window_too_short":too_new},
             "thresholds":{"comparable_peers":min_peers,"views":views_floor,"registered_impressions":impression_floor,
                           "note":"Pilot heuristics, not causal estimates or YouTube platform thresholds."},
             "recommendations":selected,"all_candidate_signals":proposals,"what_to_make":ideas,
@@ -208,7 +214,9 @@ def analyze(channel, catalog_file, analytics_file, min_peers=5, views_floor=50, 
 def markdown(r):
     esc=lambda x:str(x).replace("|","&#124;").replace("\n"," ").replace("\r"," ")
     lines=["# Channel review: "+esc(r["channel_id"]),"","Private working report. No visibility, metadata or publishing changes.","",
-           "## Coverage","",*[f"- {k.replace('_',' ')}: {esc(v)}" for k,v in r["coverage"].items()], "",
+           "## Coverage","",*[f"- {k.replace('_',' ')}: {esc(v)}" for k,v in r["coverage"].items() if k!="excluded_window_too_short"], "",
+           "## Excluded (window too short)","",
+           *([f'- **{esc(x["title"])}** ({esc(x["video_id"])}): {x["days_available"]} of {x["days_required"]} days available ({esc(x["window"])}, {esc(x["source"])}, ending {x["window_end"]}).' for x in r["coverage"]["excluded_window_too_short"]] or ["None."]), "",
            "## What to promote, test, or fix","","| Video | Recommendation | Comparison | Why |","|---|---|---|---|"]
     for x in r["recommendations"]:
         lines.append("| "+" | ".join(map(esc,[x["title"],x["action"],f'{x["source"]} / {x["window"]} / {x["age_band"]} / {x["retention_peer_n"]} peers',x["reason"]]))+" |")

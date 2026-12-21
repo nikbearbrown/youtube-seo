@@ -8,7 +8,8 @@
     "public_without_analytics": [
       "thin"
     ],
-    "nonpublic_analytics_rows_excluded": 1
+    "nonpublic_analytics_rows_excluded": 1,
+    "excluded_window_too_short": []
   },
   "thresholds": {
     "comparable_peers": 5,

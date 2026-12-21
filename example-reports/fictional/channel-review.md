@@ -11,6 +11,10 @@ Private working report. No visibility, metadata or publishing changes.
 - public without analytics: ['thin']
 - nonpublic analytics rows excluded: 1
 
+## Excluded (window too short)
+
+None.
+
 ## What to promote, test, or fix
 
 | Video | Recommendation | Comparison | Why |
