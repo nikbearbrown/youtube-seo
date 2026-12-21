@@ -55,10 +55,31 @@ class Tests(unittest.TestCase):
         def edit(rows):rows[1][7]="101";return rows
         with self.assertRaisesRegex(ValueError,"Invalid ctr"):
             self.edit_rows(edit)
-    def test_incomplete_window_rejected(self):
-        def edit(rows):rows[1][3]="2026-10-27";return rows
-        with self.assertRaisesRegex(ValueError,"immature or misaligned"):
+    def test_misaligned_window_rejected(self):
+        def edit(rows):rows[1][3]="2026-10-29";return rows
+        with self.assertRaisesRegex(ValueError,"misaligned"):
             self.edit_rows(edit)
+    def test_too_new_video_excluded_and_run_continues(self):
+        with tempfile.TemporaryDirectory() as t:
+            cat,ana=Path(t)/"c.csv",Path(t)/"a.csv"
+            cat.write_text("channel_id,video_id,title,visibility,format,published_on,topic,visibility_reason,replacement_video_id\n"
+                           "UCmock,valid,A mock video old enough,public,long,2026-09-01,,,\n"
+                           "UCmock,fresh,A mock video too new,public,long,2026-11-20,,,\n",encoding="utf-8")
+            ana.write_text("channel_id,video_id,window,window_end,source,views,impressions,ctr_pct,avg_view_pct,watch_minutes\n"
+                           "UCmock,valid,trailing_28_days,2026-11-28,browse,400,5000,4,50,800\n"
+                           "UCmock,fresh,trailing_28_days,2026-11-28,browse,300,4000,5,60,700\n",encoding="utf-8")
+            r=analyze("UCmock",cat,ana)
+        ex=r["coverage"]["excluded_window_too_short"]
+        self.assertEqual([(x["video_id"],x["days_available"],x["days_required"]) for x in ex],[("fresh",9,28)])
+        self.assertEqual([o["video_id"] for o in r["evidence"]],["valid"])
+        self.assertEqual(r["coverage"]["public_without_analytics"],[])
+        md=markdown(r)
+        self.assertIn("## Excluded (window too short)",md)
+        self.assertIn("9 of 28 days available",md)
+    def test_no_exclusions_reported_as_none(self):
+        r=self.run_example()
+        self.assertEqual(r["coverage"]["excluded_window_too_short"],[])
+        self.assertIn("## Excluded (window too short)\n\nNone.",markdown(r))
     def test_missing_ctr_and_tiny_peer_group(self):
         def edit(rows):rows[2][7]="";return rows
         r=self.edit_rows(edit)
